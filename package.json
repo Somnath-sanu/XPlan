@@ -13,6 +13,7 @@
     "seed:grocery": "node ./scripts/seed-grocery.cjs"
   },
   "dependencies": {
+    "@clerk/backend": "^3.13.2",
     "@clerk/expo": "^4.1.0",
     "@expo/vector-icons": "^15.1.1",
     "@neondatabase/serverless": "^1.1.0",

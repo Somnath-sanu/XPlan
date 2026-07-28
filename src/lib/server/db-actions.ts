@@ -1,14 +1,16 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./db/client";
-import { groceryItems } from "./db/schema";
+import { items } from "./db/schema";
 
-export const listItems = async () => {
-  const items = await db
+// TODO: Don't send userId back to user
+export const listItems = async (userId: string) => {
+  const data = await db
     .select()
-    .from(groceryItems)
-    .orderBy(desc(groceryItems.updated_at));
+    .from(items)
+    .where(eq(items.userId, userId))
+    .orderBy(desc(items.updated_at));
 
-  return items;
+  return data;
 };
 
 export const createItem = async (input: {
@@ -16,9 +18,10 @@ export const createItem = async (input: {
   category: string;
   quantity: number;
   priority: string;
+  userId: string;
 }) => {
   const item = await db
-    .insert(groceryItems)
+    .insert(items)
     .values({
       id: crypto.randomUUID(),
       name: input.name,
@@ -26,7 +29,7 @@ export const createItem = async (input: {
       quantity: Math.max(1, input.quantity),
       completed: false,
       priority: input.priority,
-      updated_at: Date.now(),
+      userId: input.userId,
     })
     .returning();
 
@@ -36,11 +39,12 @@ export const createItem = async (input: {
 export const setItemCompleted = async (
   id: string,
   completed: boolean,
+  userId: string,
 ) => {
   const item = await db
-    .update(groceryItems)
-    .set({ completed, updated_at: Date.now() })
-    .where(eq(groceryItems.id, id))
+    .update(items)
+    .set({ completed })
+    .where(and(eq(items.id, id), eq(items.userId, userId)))
     .returning();
 
   if (!item.length) return null;
@@ -50,24 +54,27 @@ export const setItemCompleted = async (
 export const updateItemQuantity = async (
   id: string,
   quantity: number,
+  userId: string,
 ) => {
   const item = await db
-    .update(groceryItems)
+    .update(items)
     .set({
       quantity: Math.max(1, Math.floor(quantity)),
-      updated_at: Date.now(),
     })
-    .where(eq(groceryItems.id, id))
+    .where(and(eq(items.id, id), eq(items.userId, userId)))
     .returning();
 
   if (!item.length) return null;
   return item[0];
 };
 
-export const deleteGroceryItem = async (id: string) => {
-  await db.delete(groceryItems).where(eq(groceryItems.id, id));
+export const deleteItem = async (id: string, userId: string) => {
+  await db.delete(items).where(and(eq(items.id, id), eq(items.userId, userId)));
 };
 
-export const clearPurchasedItems = async () => {
-  await db.delete(groceryItems).where(eq(groceryItems.completed, true));
+// This will delete all the completed items/tasks
+export const clearCompletedItems = async (userId: string) => {
+  await db
+    .delete(items)
+    .where(and(eq(items.completed, true), eq(items.userId, userId)));
 };

@@ -21,7 +21,7 @@
       "package": "com.shanu1111.grocify"
     },
     "web": {
-      "output": "static",
+      "output": "server",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

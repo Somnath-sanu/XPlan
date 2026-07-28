@@ -12,6 +12,12 @@ export const useStore = create<Store>((set, get) => ({
 
   error: null,
 
+  toast: null,
+
+  showToast: (data) => set({ toast: data }),
+
+  clearToast: () => set({ toast: null }),
+
   loadItems: async (token) => {
     set({
       isLoading: true,
@@ -34,7 +40,7 @@ export const useStore = create<Store>((set, get) => ({
       set({ items: payload.items });
     } catch (error) {
       console.error("Error loading items:", error);
-      set({ error: "Something went wrong" });
+      set({ error: "Something went wrong", toast: { message: "Failed to load items", type: "error" } });
     } finally {
       set({
         isLoading: false,
@@ -62,11 +68,11 @@ export const useStore = create<Store>((set, get) => ({
       const payload = (await res.json()) as ItemResponse;
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
 
-      set((state) => ({ items: [payload.item, ...state.items] }));
+      set((state) => ({ items: [payload.item, ...state.items], toast: { message: "Item added", type: "success" } }));
       return payload.item;
     } catch (error) {
       console.error("Error adding item:", error);
-      set({ error: "Something went wrong" });
+      set({ error: "Something went wrong", toast: { message: "Failed to add item", type: "error" } });
     } finally {
       set({ isSubmitting: false });
     }
@@ -95,7 +101,7 @@ export const useStore = create<Store>((set, get) => ({
       }));
     } catch (error) {
       console.error("Error updating quantity:", error);
-      set({ error: "Something went wrong" });
+      set({ error: "Something went wrong", toast: { message: "Failed to update quantity", type: "error" } });
     } finally {
       set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
@@ -128,7 +134,7 @@ export const useStore = create<Store>((set, get) => ({
       }));
     } catch (error) {
       console.error("Error toggling completed:", error);
-      set({ error: "Something went wrong" });
+      set({ error: "Something went wrong", toast: { message: "Failed to update item", type: "error" } });
     } finally {
       set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
@@ -149,14 +155,14 @@ export const useStore = create<Store>((set, get) => ({
       set((state) => ({ items: state.items.filter((item) => item.id !== id) }));
     } catch (error) {
       console.error("Error removing item:", error);
-      set({ error: "Something went wrong" });
+      set({ error: "Something went wrong", toast: { message: "Failed to remove item", type: "error" } });
     } finally {
       set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
   },
 
   clearCompleted: async (token) => {
-    set({ error: null });
+    set({ error: null, isSubmitting: true });
     try {
       const res = await fetch("/api/items/clear-completed", {
         method: "POST",
@@ -167,10 +173,12 @@ export const useStore = create<Store>((set, get) => ({
       if (!res.ok) throw new Error(`Request failed (${res.status})`);
 
       const items = get().items.filter((item) => !item.completed);
-      set({ items });
+      set({ items, toast: { message: "Completed items cleared", type: "success" } });
     } catch (error) {
-      console.error("Error clearing purchased:", error);
-      set({ error: "Something went wrong" });
+      console.error("Error clearing completed:", error);
+      set({ error: "Something went wrong", toast: { message: "Failed to clear items", type: "error" } });
+    } finally {
+      set({ isSubmitting: false });
     }
   },
 }));

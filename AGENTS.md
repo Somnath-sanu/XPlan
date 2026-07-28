@@ -35,6 +35,7 @@ CLERK_SECRET_KEY=sk_test_...
 - **Types in**: `src/types.ts` (`Item`, `CreateItemInput`, `Priority`, `Category`)
 - **Zustand store**: `src/store/store.ts` — `loadItems`, `addItem`, `updateQuantity`, `toggleCompleted`, `removeItem`, `clearCompleted`
 - **DB**: `src/lib/server/db/schema.ts` (`items` table), `client.ts` (neon-http + drizzle)
+- **Toast system**: `src/components/Toast.tsx` — auto-dismissing animated toast, driven by store `toast` state. Renders in root layout via absolute positioning.
 
-## Known bugs
+## Known issues
 1. **Seed script mismatch**: `scripts/seed-grocery.cjs` creates a raw `grocery_items` table instead of using Drizzle schema's `items` table.

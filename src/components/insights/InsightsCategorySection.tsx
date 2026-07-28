@@ -1,12 +1,14 @@
 import { useStore } from "@/store/store";
 import { Text, View } from "react-native";
 
-const categoryColors: Record<string, string> = {
-  Produce: "#74c49a",
-  Dairy: "#8ec5ff",
-  Bakery: "#f3bc84",
-  Pantry: "#b69cff",
-  Snacks: "#f3a1bd",
+const palette = ["#74c49a", "#8ec5ff", "#f3bc84", "#b69cff", "#f3a1bd", "#7fd1c0", "#c9a0dc"];
+
+const categoryColor = (name: string) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return palette[Math.abs(hash) % palette.length];
 };
 
 export default function InsightsCategorySection() {
@@ -49,7 +51,7 @@ export default function InsightsCategorySection() {
                 className="h-2 rounded-full"
                 style={{
                   width: `${widthPercent}%` as `${number}%`,
-                  backgroundColor: categoryColors[category] ?? "#8aa397",
+                  backgroundColor: categoryColor(category),
                 }}
               />
             </View>

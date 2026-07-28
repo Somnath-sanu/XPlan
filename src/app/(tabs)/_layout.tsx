@@ -30,7 +30,7 @@ export default function TabsLayout() {
     };
 
     initializeStoreData();
-  }, [isSignedIn]);
+  }, [isSignedIn, token]);
 
   if (!isLoaded) {
     return null;

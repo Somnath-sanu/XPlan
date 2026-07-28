@@ -20,12 +20,18 @@ export type CreateItemInput = {
 export type ItemsResponse = { items: Item[] };
 export type ItemResponse = { item: Item };
 
+export type ToastData = {
+  message: string;
+  type: "success" | "error";
+};
+
 export type Store = {
   items: Item[];
   isLoading: boolean;
   isSubmitting: boolean;
   pendingIds: string[];
   error: string | null;
+  toast: ToastData | null;
   loadItems: (token: string | null) => Promise<void>;
   addItem: (
     input: CreateItemInput,
@@ -39,6 +45,8 @@ export type Store = {
   toggleCompleted: (id: string, token: string | null) => Promise<void>;
   removeItem: (id: string, token: string | null) => Promise<void>;
   clearCompleted: (token: string | null) => Promise<void>;
+  showToast: (data: ToastData) => void;
+  clearToast: () => void;
 };
 
 // But what if user want some other category? so using string category type as of now

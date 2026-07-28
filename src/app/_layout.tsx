@@ -1,3 +1,4 @@
+import Toast from "@/components/Toast";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import "../../global.css";
 import { ClerkProvider } from "@clerk/expo";
@@ -24,6 +25,7 @@ export default function RootLayout() {
               headerShown: false,
             }}
           />
+          <Toast />
         </ThemeProvider>
       </KeyboardProvider>
     </ClerkProvider>

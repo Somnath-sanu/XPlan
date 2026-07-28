@@ -6,15 +6,20 @@ export default function ClearCompletedButton({
 }: {
   token: string | null;
 }) {
-  const { clearCompleted } = useStore();
+  const { clearCompleted, isSubmitting } = useStore();
 
   return (
     <Pressable
-      className="rounded-2xl bg-primary py-3"
+      className={`rounded-2xl py-3 ${isSubmitting ? "bg-muted" : "bg-primary"}`}
       onPress={() => clearCompleted(token)}
+      disabled={isSubmitting}
     >
-      <Text className="text-center text-base font-semibold text-primary-foreground">
-        Clear completed items
+      <Text
+        className={`text-center text-base font-semibold ${
+          isSubmitting ? "text-muted-foreground" : "text-primary-foreground"
+        }`}
+      >
+        {isSubmitting ? "Clearing..." : "Clear completed items"}
       </Text>
     </Pressable>
   );

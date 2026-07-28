@@ -37,8 +37,6 @@ CLERK_SECRET_KEY=sk_test_...
 - **DB**: `src/lib/server/db/schema.ts` (`items` table), `client.ts` (neon-http + drizzle)
 
 ## Known bugs
-1. **`verifyUser` always throws**: `src/app/api/items/index+api.ts:80` checks `if (!decodedToken || decodedToken.sub)` — should be `!decodedToken.sub`. Currently rejects all valid tokens.
-2. **Store calls wrong URL**: `clearCompleted` in store POSTs to `/api/items/clear-purchased` but the actual route is `/api/items/clear-completed`.
-3. **Seed script mismatch**: `scripts/seed-grocery.cjs` creates a raw `grocery_items` table instead of using Drizzle schema's `items` table.
-4. **Category hardcoded**: POST route in `index+api.ts` sets `category = "Demo"` ignoring the request body.
-5. **Quantity form broken**: `PlannerFormCard.tsx` quantity state is never updated (no `onChangeText` handler wired).
+1. **Seed script mismatch**: `scripts/seed-grocery.cjs` creates a raw `grocery_items` table instead of using Drizzle schema's `items` table.
+2. **Category hardcoded**: POST route in `index+api.ts` sets `category = "Demo"` ignoring the request body.
+3. **Quantity form broken**: `PlannerFormCard.tsx` quantity state is never updated (no `onChangeText` handler wired).

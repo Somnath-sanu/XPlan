@@ -143,7 +143,7 @@ export const useStore = create<Store>((set, get) => ({
   clearCompleted: async (token) => {
     set({ error: null });
     try {
-      const res = await fetch("/api/items/clear-purchased", {
+      const res = await fetch("/api/items/clear-completed", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

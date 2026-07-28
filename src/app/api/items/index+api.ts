@@ -29,7 +29,9 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const { name, category, quantity, priority } = body;
+    const { name, quantity, priority } = body;
+
+    const category = "Demo"
 
     if (!name || !category || !priority) {
       return Response.json(
@@ -75,7 +77,7 @@ export const verifyUser = async (request: Request) => {
     secretKey: process.env.CLERK_SECRET_KEY,
   });
 
-  if (!decodedToken || decodedToken.sub) {
+  if (!decodedToken || !decodedToken.sub) {
     throw new Error("Unauthorized");
   }
 

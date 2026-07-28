@@ -1,3 +1,5 @@
+import { useSessionToken } from "@/lib/use-session-token";
+import { useStore } from "@/store/store";
 import { useAuth } from "@clerk/expo";
 import { Redirect } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
@@ -6,8 +8,9 @@ import { useEffect } from "react";
 
 export default function TabsLayout() {
   const { isSignedIn, isLoaded } = useAuth();
+  const { token } = useSessionToken();
 
-  // const { loadItems, items } = useGroceryStore();
+  const { loadItems } = useStore();
 
   const { colorScheme } = useColorScheme();
 
@@ -16,8 +19,18 @@ export default function TabsLayout() {
   const tabTintColor = isDark ? "hsl(142 70% 54%)" : "hsl(147 75% 33%)";
 
   useEffect(() => {
-    // loadItems();
-  }, []);
+    const initializeStoreData = async () => {
+      if (token) {
+        try {
+          await loadItems(token);
+        } catch (error) {
+          console.error("Failed to authenticate store hydration:", error);
+        }
+      }
+    };
+
+    initializeStoreData();
+  }, [isSignedIn]);
 
   if (!isLoaded) {
     return null;

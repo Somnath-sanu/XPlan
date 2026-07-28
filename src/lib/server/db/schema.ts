@@ -10,7 +10,7 @@ export const items = pgTable("items", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   category: text("category").notNull(),
-  quantity: integer("quantity").default(1), // optional
+  quantity: integer("quantity"), // optional
   completed: boolean("completed").notNull().default(false),
   priority: text("priority").notNull().default("medium"),
   userId: text("userId").notNull(),

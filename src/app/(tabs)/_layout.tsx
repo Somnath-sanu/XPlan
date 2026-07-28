@@ -68,6 +68,14 @@ export default function TabsLayout() {
         />
         <NativeTabs.Trigger.Label>Insights</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="ai-plan">
+        <NativeTabs.Trigger.Icon
+          sf={{ default: "sparkles", selected: "sparkles" }}
+          md="auto_awesome"
+        />
+        <NativeTabs.Trigger.Label>Plan</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

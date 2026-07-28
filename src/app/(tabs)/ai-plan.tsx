@@ -1,0 +1,227 @@
+import TabScreenBackground from "@/components/TabScreenBackground";
+import { useSessionToken } from "@/lib/use-session-token";
+import { useStore } from "@/store/store";
+import { generateAPIUrl } from "@/utils";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import { fetch as expoFetch } from "expo/fetch";
+import { useState } from "react";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function AIPlanScreen() {
+  const [input, setInput] = useState("");
+  const { token } = useSessionToken();
+  const { loadItems } = useStore();
+
+  const apiUrl = generateAPIUrl("/api/chat");
+  console.log("API URL:", apiUrl);
+
+  const { messages, error, status, sendMessage } = useChat({
+    transport: new DefaultChatTransport({
+      fetch: expoFetch as unknown as typeof globalThis.fetch,
+      api: apiUrl,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }),
+    onError: (err) => console.error(err, "CHAT_ERROR"),
+    onFinish: async () => {
+      if (token) {
+        try {
+          await loadItems(token);
+        } catch (e) {
+          console.error("Failed to refresh items after plan:", e);
+        }
+      }
+    },
+  });
+
+  const isLoading = status === "submitted" || status === "streaming";
+
+  const handleSubmit = () => {
+    const text = input.trim();
+    if (!text || isLoading) return;
+    sendMessage({ text });
+    setInput("");
+  };
+
+  return (
+    <SafeAreaView>
+      <View className="bg-background h-full">
+        <KeyboardAwareScrollView
+          className="flex-1 grow"
+          contentContainerStyle={{ padding: 20, gap: 14 }}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+        >
+          <TabScreenBackground />
+
+          {messages.length === 0 && !isLoading && (
+            <View className="rounded-3xl border border-border bg-card p-5">
+              <Text className="text-sm font-semibold uppercase tracking-[1.2px] text-muted-foreground">
+                AI Plan Assistant
+              </Text>
+              <Text className="mt-1 text-2xl font-bold text-foreground">
+                What are you planning?
+              </Text>
+              <Text className="mt-2 text-sm leading-5 text-muted-foreground">
+                Tell me about your event, trip, or task and I'll create a
+                structured plan with all the steps.
+              </Text>
+              <Text className="mt-4 text-xs text-muted-foreground">
+                Example: "Going to a movie tomorrow at 7pm with friends"
+              </Text>
+            </View>
+          )}
+
+          {error && (
+            <View className="rounded-2xl border border-destructive bg-destructive px-4 py-3">
+              <Text className="text-sm font-semibold text-destructive-foreground">
+                {error.message || "Something went wrong"}
+              </Text>
+            </View>
+          )}
+
+          {messages.map((message) => {
+            if (message.role === "user") {
+              const textPart = message.parts.find((p) => p.type === "text");
+              if (!textPart) return null;
+              return (
+                <View
+                  key={message.id}
+                  className="self-end rounded-2xl bg-primary px-4 py-3"
+                  style={{ maxWidth: "80%" }}
+                >
+                  <Text className="text-sm text-primary-foreground">
+                    {(textPart as { text: string }).text}
+                  </Text>
+                </View>
+              );
+            }
+
+            return (
+              <View key={message.id} className="gap-3">
+                {message.parts.map((part, i) => {
+                  if (part.type === "text" && (part as { text: string }).text) {
+                    return (
+                      <View
+                        key={`${message.id}-text-${i}`}
+                        className="rounded-3xl border border-border bg-card p-4"
+                      >
+                        <Text className="text-sm leading-6 text-card-foreground">
+                          {(part as { text: string }).text}
+                        </Text>
+                      </View>
+                    );
+                  }
+
+                  if (
+                    typeof part.type === "string" &&
+                    part.type.startsWith("tool-")
+                  ) {
+                    const invocation = part as {
+                      state: string;
+                      output?: { id: string; name: string; category: string };
+                      toolName?: string;
+                    };
+                    if (
+                      invocation.state === "output-available" &&
+                      invocation.output
+                    ) {
+                      return (
+                        <View
+                          key={`${message.id}-tool-${i}`}
+                          className="flex-row items-center gap-3 rounded-2xl border border-border bg-secondary px-4 py-3"
+                        >
+                          <View className="size-6 items-center justify-center rounded-full bg-primary">
+                            <Text className="text-xs font-bold text-primary-foreground">
+                              ✓
+                            </Text>
+                          </View>
+                          <View className="flex-1">
+                            <Text className="text-sm font-semibold text-card-foreground">
+                              {invocation.output.name}
+                            </Text>
+                            <Text className="text-xs text-muted-foreground">
+                              {invocation.output.category}
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    }
+                    if (
+                      invocation.state === "input-available" ||
+                      invocation.state === "input-streaming"
+                    ) {
+                      return (
+                        <View
+                          key={`${message.id}-tool-pending-${i}`}
+                          className="flex-row items-center gap-3 rounded-2xl border border-border bg-secondary px-4 py-3"
+                        >
+                          <View className="size-6 items-center justify-center rounded-full bg-muted">
+                            <Text className="text-xs text-muted-foreground">
+                              ...
+                            </Text>
+                          </View>
+                          <View className="flex-1">
+                            <Text className="text-sm text-muted-foreground">
+                              Creating item...
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    }
+                  }
+
+                  return null;
+                })}
+              </View>
+            );
+          })}
+
+          {isLoading && (
+            <View className="flex-row items-center gap-2 px-1">
+              <View className="size-2 animate-pulse rounded-full bg-primary" />
+              <View className="size-2 animate-pulse rounded-full bg-primary" />
+              <View className="size-2 animate-pulse rounded-full bg-primary" />
+              <Text className="ml-1 text-sm text-muted-foreground">
+                Planning...
+              </Text>
+            </View>
+          )}
+        </KeyboardAwareScrollView>
+
+        <View className="flex-row items-center gap-2 border-t border-border bg-card px-4 py-3">
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            placeholder="Describe your plan..."
+            placeholderTextColor="#8aa397"
+            className="flex-1 rounded-2xl border border-border bg-muted px-4 py-3 text-base text-foreground"
+            onSubmitEditing={handleSubmit}
+            returnKeyType="send"
+          />
+          <Pressable
+            onPress={handleSubmit}
+            disabled={!input.trim() || isLoading}
+            className={`rounded-2xl px-4 py-3 ${
+              input.trim() && !isLoading ? "bg-primary" : "bg-muted"
+            }`}
+          >
+            <Text
+              className={`text-base font-semibold ${
+                input.trim() && !isLoading
+                  ? "text-primary-foreground"
+                  : "text-muted-foreground"
+              }`}
+            >
+              Send
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}

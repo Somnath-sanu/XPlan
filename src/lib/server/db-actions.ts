@@ -24,7 +24,7 @@ export const createItem = async (input: {
       name: input.name,
       category: input.category,
       quantity: Math.max(1, input.quantity),
-      purchased: false,
+      completed: false,
       priority: input.priority,
       updated_at: Date.now(),
     })
@@ -33,13 +33,13 @@ export const createItem = async (input: {
   return item[0];
 };
 
-export const setItemPurchased = async (
+export const setItemCompleted = async (
   id: string,
-  purchased: boolean,
+  completed: boolean,
 ) => {
   const item = await db
     .update(groceryItems)
-    .set({ purchased, updated_at: Date.now() })
+    .set({ completed, updated_at: Date.now() })
     .where(eq(groceryItems.id, id))
     .returning();
 
@@ -69,5 +69,5 @@ export const deleteGroceryItem = async (id: string) => {
 };
 
 export const clearPurchasedItems = async () => {
-  await db.delete(groceryItems).where(eq(groceryItems.purchased, true));
+  await db.delete(groceryItems).where(eq(groceryItems.completed, true));
 };

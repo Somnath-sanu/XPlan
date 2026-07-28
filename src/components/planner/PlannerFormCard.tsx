@@ -6,47 +6,36 @@ import { Pressable, Text, TextInput, View } from "react-native";
 
 const priorities: Priority[] = ["low", "medium", "high"];
 
-const categoryIcons = {
-  Produce: "leaf",
-  Dairy: "cow",
-  Bakery: "bread-slice",
-  Pantry: "box-open",
-  Snacks: "cookie-bite",
-};
-
 const PlannerFormCard = ({ token }: { token: string | null }) => {
   const { error, addItem } = useStore();
 
   const [name, setName] = useState("");
-  const [quantity, setQuantity] = useState<string | null>(null);
-  const [category, setCategory] = useState<string>("Travel");
+  const [quantity, setQuantity] = useState<string>("");
+  const [category, setCategory] = useState<string>("");
   const [priority, setPriority] = useState<Priority>("medium");
 
-  const canCreate = name.trim().length > 0;
+  const canCreate = name.trim().length > 0 && category.trim().length > 0;
 
-  // const handleQuantityChange = (value: string) => {
-  //   // this regex is used to remove all non-numeric characters from the input
-  //   setQuantity(value.replace(/[^0-9]/g, ""));
-  // };
+  const handleQuantityChange = (value: string) => {
+    setQuantity(value.replace(/[^0-9]/g, ""));
+  };
 
   const createItem = async () => {
+    const parsedQuantity = quantity ? parseInt(quantity, 10) : null;
+
     await addItem(
       {
         name: name.trim(),
-        category,
+        category: category.trim(),
         priority,
-        quantity: null,
+        quantity: parsedQuantity,
       },
       token,
     );
 
-    // optional
-    // Alert.alert("Success", "Item created");
-
-    // reset our form
     setName("");
-    setQuantity(null);
-    setCategory("Produce");
+    setQuantity("");
+    setCategory("");
     setPriority("medium");
   };
 
@@ -72,8 +61,8 @@ const PlannerFormCard = ({ token }: { token: string | null }) => {
       <View className="mt-2 flex-row items-center rounded-2xl border border-border bg-muted px-4 py-3">
         <FontAwesome6 name="hashtag" size={13} color="#5b7567" />
         <TextInput
-          value={quantity ? quantity : '0'}
-          // onChangeText={handleQuantityChange}
+          value={quantity}
+          onChangeText={handleQuantityChange}
           keyboardType="number-pad"
           placeholder="1"
           placeholderTextColor="#8aa397"
@@ -81,40 +70,20 @@ const PlannerFormCard = ({ token }: { token: string | null }) => {
         />
       </View>
 
-      {/* CATEGORIES */}
+      {/* CATEGORY */}
       <Text className="mt-4 text-sm font-semibold text-foreground">
         Category
       </Text>
-      // TODO: TextInput for category as well
-      {/* <View className="mt-2 flex-row flex-wrap gap-2">
-        {categories.map((option) => {
-          const active = option === category;
-          return (
-            <Pressable
-              key={option}
-              onPress={() => setCategory(option)}
-              className={`flex-row items-center rounded-full px-4 py-2 ${
-                active ? "bg-primary" : "bg-secondary"
-              }`}
-            >
-              <FontAwesome6
-                name={categoryIcons[option]}
-                size={12}
-                color={active ? "#fff" : "#486856"}
-              />
-              <Text
-                className={`ml-2 text-sm font-semibold ${
-                  active
-                    ? "text-primary-foreground"
-                    : "text-secondary-foreground"
-                }`}
-              >
-                {option}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View> */}
+      <View className="mt-2 flex-row items-center rounded-2xl border border-border bg-muted px-4 py-3">
+        <FontAwesome6 name="tag" size={13} color="#5b7567" />
+        <TextInput
+          value={category}
+          onChangeText={setCategory}
+          placeholder="Ex: Groceries, Gym, Work"
+          className="ml-3 flex-1 text-base text-foreground"
+          placeholderTextColor="#8aa397"
+        />
+      </View>
 
       {/* PRIORITY */}
       <Text className="mt-4 text-sm font-semibold text-foreground">

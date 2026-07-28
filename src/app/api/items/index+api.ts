@@ -29,9 +29,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    const { name, quantity, priority } = body;
-
-    const category = "Demo"
+    const { name, quantity, priority, category } = body;
 
     if (!name || !category || !priority) {
       return Response.json(

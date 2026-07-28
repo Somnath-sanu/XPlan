@@ -38,5 +38,3 @@ CLERK_SECRET_KEY=sk_test_...
 
 ## Known bugs
 1. **Seed script mismatch**: `scripts/seed-grocery.cjs` creates a raw `grocery_items` table instead of using Drizzle schema's `items` table.
-2. **Category hardcoded**: POST route in `index+api.ts` sets `category = "Demo"` ignoring the request body.
-3. **Quantity form broken**: `PlannerFormCard.tsx` quantity state is never updated (no `onChangeText` handler wired).

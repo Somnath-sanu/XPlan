@@ -16,7 +16,7 @@ export const listItems = async (userId: string) => {
 export const createItem = async (input: {
   name: string;
   category: string;
-  quantity: number;
+  quantity?: number | null;
   priority: string;
   userId: string;
 }) => {
@@ -26,7 +26,7 @@ export const createItem = async (input: {
       id: crypto.randomUUID(),
       name: input.name,
       category: input.category,
-      quantity: Math.max(1, input.quantity),
+      quantity: input.quantity != null ? Math.max(1, input.quantity) : null,
       completed: false,
       priority: input.priority,
       userId: input.userId,

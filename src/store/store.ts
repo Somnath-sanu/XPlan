@@ -96,7 +96,7 @@ export const useStore = create<Store>((set, get) => ({
     const currentItem = get().items.find((item) => item.id === id);
     if (!currentItem) return;
 
-    const nextPurchased = !currentItem.completed;
+    const nextCompleted = !currentItem.completed;
     set({ error: null });
     try {
       const res = await fetch(`/api/items/${id}`, {
@@ -105,7 +105,7 @@ export const useStore = create<Store>((set, get) => ({
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ purchased: nextPurchased }),
+        body: JSON.stringify({ completed: nextCompleted }),
       });
 
       const payload = (await res.json()) as ItemResponse;
@@ -117,7 +117,7 @@ export const useStore = create<Store>((set, get) => ({
         ),
       }));
     } catch (error) {
-      console.error("Error toggling purchased:", error);
+      console.error("Error toggling completed:", error);
       set({ error: "Something went wrong" });
     }
   },

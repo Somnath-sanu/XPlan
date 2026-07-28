@@ -13,7 +13,7 @@ export async function PATCH(request: Request, { id }: { id: string }) {
 
     const item = body.quantity
       ? await updateItemQuantity(id, body.quantity, userId)
-      : await setItemCompleted(id, body.completed ?? true, userId);
+      : await setItemCompleted(id, body.completed, userId);
 
     if (!item)
       return Response.json({ error: "Item not found." }, { status: 404 });

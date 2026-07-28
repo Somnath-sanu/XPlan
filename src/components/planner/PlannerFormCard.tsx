@@ -7,7 +7,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 const priorities: Priority[] = ["low", "medium", "high"];
 
 const PlannerFormCard = ({ token }: { token: string | null }) => {
-  const { error, addItem } = useStore();
+  const { error, addItem, isSubmitting } = useStore();
 
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState<string>("");
@@ -127,22 +127,22 @@ const PlannerFormCard = ({ token }: { token: string | null }) => {
 
       <Pressable
         className={`mt-5 flex-row items-center justify-center rounded-2xl py-3 ${
-          canCreate ? "bg-primary" : "bg-muted"
+          canCreate && !isSubmitting ? "bg-primary" : "bg-muted"
         }`}
         onPress={createItem}
-        disabled={!canCreate}
+        disabled={!canCreate || isSubmitting}
       >
         <FontAwesome6
           name="plus"
           size={14}
-          color={canCreate ? "#ffffff" : "#7a9386"}
+          color={canCreate && !isSubmitting ? "#ffffff" : "#7a9386"}
         />
         <Text
           className={`ml-2 text-base font-semibold ${
-            canCreate ? "text-primary-foreground" : "text-muted-foreground"
+            canCreate && !isSubmitting ? "text-primary-foreground" : "text-muted-foreground"
           }`}
         >
-          Add to Grocery List
+          {isSubmitting ? "Adding..." : "Add to Grocery List"}
         </Text>
       </Pressable>
 

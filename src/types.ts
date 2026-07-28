@@ -23,6 +23,8 @@ export type ItemResponse = { item: Item };
 export type Store = {
   items: Item[];
   isLoading: boolean;
+  isSubmitting: boolean;
+  pendingIds: string[];
   error: string | null;
   loadItems: (token: string | null) => Promise<void>;
   addItem: (

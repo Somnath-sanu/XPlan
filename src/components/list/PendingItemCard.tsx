@@ -16,14 +16,16 @@ const priorityPillText = {
 };
 
 const PendingItemCard = ({ item, token }: { item: Item; token: string | null }) => {
-  const { removeItem, updateQuantity, toggleCompleted } = useStore();
+  const { removeItem, updateQuantity, toggleCompleted, pendingIds } = useStore();
+  const isPending = pendingIds.includes(item.id);
 
   return (
-    <View className="rounded-3xl border border-border bg-card p-4">
+    <View className={`rounded-3xl border border-border bg-card p-4 ${isPending ? "opacity-60" : ""}`}>
       <View className="flex-row items-start gap-3">
         <Pressable
           className="mt-1 size-6 items-center justify-center rounded-full border-2 border-border bg-card"
           onPress={() => toggleCompleted(item.id, token)}
+          disabled={isPending}
         ></Pressable>
 
         <View className="flex-1">
@@ -56,6 +58,7 @@ const PendingItemCard = ({ item, token }: { item: Item; token: string | null }) 
               onPress={() =>
                 updateQuantity(item.id, Math.max(1, item.quantity - 1), token)
               }
+              disabled={isPending}
             >
               <FontAwesome6 name="minus" size={12} color="#3b5a4a" />
             </Pressable>
@@ -67,6 +70,7 @@ const PendingItemCard = ({ item, token }: { item: Item; token: string | null }) 
             <Pressable
               className="h-8 w-8 items-center justify-center rounded-xl border border-border bg-muted"
               onPress={() => updateQuantity(item.id, item.quantity + 1, token)}
+              disabled={isPending}
             >
               <FontAwesome6 name="plus" size={12} color="#3b5a4a" />
             </Pressable>
@@ -76,6 +80,7 @@ const PendingItemCard = ({ item, token }: { item: Item; token: string | null }) 
         <Pressable
           className="h-9 w-9 items-center justify-center rounded-xl bg-destructive"
           onPress={() => removeItem(item.id, token)}
+          disabled={isPending}
         >
           <FontAwesome6 name="trash" size={13} color="#d45f58" />
         </Pressable>

@@ -3,7 +3,7 @@ import { FontAwesome6 } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 
 const CompletedItems = ({ token }: { token: string | null }) => {
-  const { removeItem, toggleCompleted, items } = useStore();
+  const { removeItem, toggleCompleted, items, pendingIds } = useStore();
   const completedItems = items.filter((item) => item.completed);
 
   if (!completedItems.length) return null;
@@ -14,31 +14,37 @@ const CompletedItems = ({ token }: { token: string | null }) => {
         Completed
       </Text>
 
-      {completedItems.map((item) => (
-        <View
-          key={item.id}
-          className="mt-3 flex-row items-center justify-between rounded-2xl border border-border bg-card px-3 py-2"
-        >
-          <View className="flex-row items-center gap-2">
-            <Pressable
-              onPress={() => toggleCompleted(item.id, token)}
-              className="h-6 w-6 items-center justify-center rounded-full bg-primary"
-            >
-              <FontAwesome6 name="check" size={12} color="#ffffff" />
-            </Pressable>
-            <Text className="text-base text-muted-foreground line-through">
-              {item.name}
-            </Text>
-          </View>
+      {completedItems.map((item) => {
+        const isPending = pendingIds.includes(item.id);
 
-          <Pressable
-            onPress={() => removeItem(item.id, token)}
-            className="h-8 w-8 items-center justify-center rounded-xl bg-destructive"
+        return (
+          <View
+            key={item.id}
+            className={`mt-3 flex-row items-center justify-between rounded-2xl border border-border bg-card px-3 py-2 ${isPending ? "opacity-60" : ""}`}
           >
-            <FontAwesome6 name="trash" size={12} color="#d45f58" />
-          </Pressable>
-        </View>
-      ))}
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                onPress={() => toggleCompleted(item.id, token)}
+                className="h-6 w-6 items-center justify-center rounded-full bg-primary"
+                disabled={isPending}
+              >
+                <FontAwesome6 name="check" size={12} color="#ffffff" />
+              </Pressable>
+              <Text className="text-base text-muted-foreground line-through">
+                {item.name}
+              </Text>
+            </View>
+
+            <Pressable
+              onPress={() => removeItem(item.id, token)}
+              className="h-8 w-8 items-center justify-center rounded-xl bg-destructive"
+              disabled={isPending}
+            >
+              <FontAwesome6 name="trash" size={12} color="#d45f58" />
+            </Pressable>
+          </View>
+        );
+      })}
     </View>
   );
 };

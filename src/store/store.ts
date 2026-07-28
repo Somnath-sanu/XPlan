@@ -6,6 +6,10 @@ export const useStore = create<Store>((set, get) => ({
 
   isLoading: false,
 
+  isSubmitting: false,
+
+  pendingIds: [],
+
   error: null,
 
   loadItems: async (token) => {
@@ -39,7 +43,7 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   addItem: async (input, token) => {
-    set({ error: null });
+    set({ error: null, isSubmitting: true });
 
     try {
       const res = await fetch("/api/items", {
@@ -63,12 +67,15 @@ export const useStore = create<Store>((set, get) => ({
     } catch (error) {
       console.error("Error adding item:", error);
       set({ error: "Something went wrong" });
+    } finally {
+      set({ isSubmitting: false });
     }
   },
 
   updateQuantity: async (id, quantity, token) => {
     const nextQuantity = Math.max(1, quantity);
     set({ error: null });
+    set((state) => ({ pendingIds: [...state.pendingIds, id] }));
 
     try {
       const res = await fetch(`/api/items/${id}`, {
@@ -89,6 +96,8 @@ export const useStore = create<Store>((set, get) => ({
     } catch (error) {
       console.error("Error updating quantity:", error);
       set({ error: "Something went wrong" });
+    } finally {
+      set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
   },
 
@@ -98,6 +107,7 @@ export const useStore = create<Store>((set, get) => ({
 
     const nextCompleted = !currentItem.completed;
     set({ error: null });
+    set((state) => ({ pendingIds: [...state.pendingIds, id] }));
     try {
       const res = await fetch(`/api/items/${id}`, {
         method: "PATCH",
@@ -119,11 +129,14 @@ export const useStore = create<Store>((set, get) => ({
     } catch (error) {
       console.error("Error toggling completed:", error);
       set({ error: "Something went wrong" });
+    } finally {
+      set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
   },
 
   removeItem: async (id, token) => {
     set({ error: null });
+    set((state) => ({ pendingIds: [...state.pendingIds, id] }));
     try {
       const res = await fetch(`/api/items/${id}`, {
         method: "DELETE",
@@ -137,6 +150,8 @@ export const useStore = create<Store>((set, get) => ({
     } catch (error) {
       console.error("Error removing item:", error);
       set({ error: "Something went wrong" });
+    } finally {
+      set((state) => ({ pendingIds: state.pendingIds.filter((i) => i !== id) }));
     }
   },
 

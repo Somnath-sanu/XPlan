@@ -10,10 +10,10 @@ export default function InsightsPrioritySection() {
   const highPriorityTone =
     highPriority === 0
       ? "Everything critical is covered."
-      : "Handle these first for a smoother trip.";
+      : "Handle these first for a smoother day.";
 
   return (
-    <View className="rounded-3xl border border-border bg-card p-4">
+    <View className="rounded-glass border border-glass-border/80 bg-glass/80 p-4">
       <View className="flex-row items-center justify-between">
         <Text className="text-sm font-semibold text-foreground">
           High priority remaining

@@ -11,22 +11,25 @@ const ListHeroCard = () => {
     : 0;
 
   return (
-    <View className="rounded-3xl bg-primary p-5">
-      <Text className="text-sm font-semibold uppercase tracking-[1px] text-primary-foreground/70">
-        Today
+    <View className="overflow-hidden rounded-glass border border-primary/20 bg-primary p-5">
+      <View className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15" />
+      <View className="absolute -bottom-10 right-10 h-24 w-24 rounded-full bg-white/10" />
+
+      <Text className="text-xs font-semibold uppercase tracking-[1.4px] text-primary-foreground/70">
+        XPlan
       </Text>
 
       <Text className="mt-1 text-3xl font-extrabold text-primary-foreground">
-        Your Grocery Board
+        Your Board
       </Text>
 
-      <Text className="mt-1 text-sm text-primary-foreground/80">
+      <Text className="mt-1 text-sm text-primary-foreground/85">
         {pendingCount} pending · {completedCount} completed
       </Text>
 
-      <View className="mt-4 overflow-hidden rounded-full bg-white/50">
+      <View className="mt-4 overflow-hidden rounded-full bg-white/25">
         <View
-          className="h-2 rounded-full bg-secondary"
+          className="h-2 rounded-full bg-white"
           style={{ width: `${completionRate}%` }}
         />
       </View>

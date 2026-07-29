@@ -1,5 +1,19 @@
 import Constants from "expo-constants";
 
+/** Display dueAt when set, otherwise createdAt. */
+export function formatItemDateTime(dueAt: string | null, createdAt: string) {
+  const value = dueAt ?? createdAt;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export function generateAPIUrl(relativePath: string) {
   const path = relativePath.startsWith("/")
     ? relativePath

@@ -36,6 +36,12 @@ module.exports = {
         success: {
           DEFAULT: "hsl(var(--success) / <alpha-value>)",
         },
+        glass: {
+          DEFAULT: "hsl(var(--glass) / <alpha-value>)",
+          border: "hsl(var(--glass-border) / <alpha-value>)",
+          highlight: "hsl(var(--glass-highlight) / <alpha-value>)",
+        },
+        glow: "hsl(var(--glow) / <alpha-value>)",
         "priority-low": {
           DEFAULT: "hsl(var(--priority-low) / <alpha-value>)",
           foreground: "hsl(var(--priority-low-foreground) / <alpha-value>)",
@@ -48,6 +54,9 @@ module.exports = {
           DEFAULT: "hsl(var(--priority-high) / <alpha-value>)",
           foreground: "hsl(var(--priority-high-foreground) / <alpha-value>)",
         },
+      },
+      borderRadius: {
+        glass: "20px",
       },
     },
   },

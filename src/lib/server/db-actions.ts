@@ -1,6 +1,20 @@
+import { Item, Priority } from "@/types";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "./db/client";
 import { items } from "./db/schema";
+
+type DbItem = typeof items.$inferSelect;
+
+export const toClientItem = (row: DbItem): Item => ({
+  id: row.id,
+  name: row.name,
+  category: row.category,
+  quantity: row.quantity,
+  completed: row.completed,
+  priority: row.priority as Priority,
+  dueAt: row.dueAt ? row.dueAt.toISOString() : null,
+  createdAt: row.created_at.toISOString(),
+});
 
 // TODO: Don't send userId back to user
 export const listItems = async (userId: string) => {
@@ -10,7 +24,7 @@ export const listItems = async (userId: string) => {
     .where(eq(items.userId, userId))
     .orderBy(desc(items.updated_at));
 
-  return data;
+  return data.map(toClientItem);
 };
 
 export const createItem = async (input: {
@@ -18,6 +32,7 @@ export const createItem = async (input: {
   category: string;
   quantity?: number | null;
   priority: string;
+  dueAt?: string | null;
   userId: string;
 }) => {
   const item = await db
@@ -29,11 +44,12 @@ export const createItem = async (input: {
       quantity: input.quantity != null ? Math.max(1, input.quantity) : null,
       completed: false,
       priority: input.priority,
+      dueAt: input.dueAt ? new Date(input.dueAt) : null,
       userId: input.userId,
     })
     .returning();
 
-  return item[0];
+  return toClientItem(item[0]);
 };
 
 export const setItemCompleted = async (
@@ -48,7 +64,7 @@ export const setItemCompleted = async (
     .returning();
 
   if (!item.length) return null;
-  return item[0];
+  return toClientItem(item[0]);
 };
 
 export const updateItemQuantity = async (
@@ -65,7 +81,7 @@ export const updateItemQuantity = async (
     .returning();
 
   if (!item.length) return null;
-  return item[0];
+  return toClientItem(item[0]);
 };
 
 export const deleteItem = async (id: string, userId: string) => {

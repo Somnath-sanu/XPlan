@@ -20,8 +20,21 @@ export default function AIPlanScreen() {
       new DefaultChatTransport({
         fetch: expoFetch as unknown as typeof globalThis.fetch,
         api: generateAPIUrl("/api/chat"),
-        prepareSendMessagesRequest: ({ headers, body }) => ({
-          body: body ?? {},
+        prepareSendMessagesRequest: ({
+          headers,
+          body,
+          messages,
+          id,
+          trigger,
+          messageId,
+        }) => ({
+          body: {
+            ...(body ?? {}),
+            id,
+            messages,
+            trigger,
+            messageId,
+          },
           headers: {
             ...(headers as Record<string, string> | undefined),
             Authorization: token ? `Bearer ${token}` : "",
@@ -55,8 +68,8 @@ export default function AIPlanScreen() {
   };
 
   return (
-    <SafeAreaView>
-      <View className="bg-background h-full">
+    <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
+      <View className="h-full bg-background">
         <KeyboardAwareScrollView
           className="flex-1 grow"
           contentContainerStyle={{ padding: 20, gap: 14 }}
@@ -66,19 +79,20 @@ export default function AIPlanScreen() {
           <TabScreenBackground />
 
           {messages.length === 0 && !isLoading && (
-            <View className="rounded-3xl border border-border bg-card p-5">
-              <Text className="text-sm font-semibold uppercase tracking-[1.2px] text-muted-foreground">
-                AI Plan Buddy
+            <View className="rounded-glass border border-glass-border/80 bg-glass/80 p-5">
+              <Text className="text-xs font-semibold uppercase tracking-[1.2px] text-muted-foreground">
+                XPlan AI
               </Text>
               <Text className="mt-1 text-2xl font-bold text-foreground">
                 What are you planning?
               </Text>
               <Text className="mt-2 text-sm leading-5 text-muted-foreground">
-                Tell me about a trip, movie night, or anything coming up — I'll
-                build a checklist so you don't forget the little things.
+                Tell me about a trip, movie night, or anything coming up — I will
+                build a checklist so you do not forget the little things.
               </Text>
               <Text className="mt-4 text-xs text-muted-foreground">
-                Example: "Tomorrow I'm going on a Kerala trip for 3 days"
+                Example: &quot;Tomorrow I&apos;m going on a Kerala trip for 3
+                days&quot;
               </Text>
             </View>
           )}
@@ -115,7 +129,7 @@ export default function AIPlanScreen() {
                     return (
                       <View
                         key={`${message.id}-text-${i}`}
-                        className="rounded-3xl border border-border bg-card p-4"
+                        className="rounded-glass border border-glass-border/80 bg-glass/80 p-4"
                       >
                         <Text className="text-sm leading-6 text-card-foreground">
                           {(part as { text: string }).text}
@@ -137,7 +151,7 @@ export default function AIPlanScreen() {
                       return (
                         <View
                           key={`${message.id}-tool-${i}`}
-                          className="flex-row items-center gap-3 rounded-2xl border border-border bg-secondary px-4 py-3"
+                          className="flex-row items-center gap-3 rounded-2xl border border-glass-border/70 bg-secondary/70 px-4 py-3"
                         >
                           <View className="size-6 items-center justify-center rounded-full bg-primary">
                             <Text className="text-xs font-bold text-primary-foreground">
@@ -163,7 +177,7 @@ export default function AIPlanScreen() {
                       return (
                         <View
                           key={`${message.id}-tool-pending-${i}`}
-                          className="flex-row items-center gap-3 rounded-2xl border border-border bg-secondary px-4 py-3"
+                          className="flex-row items-center gap-3 rounded-2xl border border-glass-border/70 bg-secondary/70 px-4 py-3"
                         >
                           <View className="size-6 items-center justify-center rounded-full bg-muted">
                             <Text className="text-xs text-muted-foreground">
@@ -196,13 +210,13 @@ export default function AIPlanScreen() {
           )}
         </KeyboardAwareScrollView>
 
-        <View className="flex-row items-center gap-2 border-t border-border bg-card px-4 py-3">
+        <View className="flex-row items-center gap-2 border-t border-glass-border bg-glass/90 px-4 py-3">
           <TextInput
             value={input}
             onChangeText={setInput}
             placeholder="Describe your plan..."
-            placeholderTextColor="#8aa397"
-            className="flex-1 rounded-2xl border border-border bg-muted px-4 py-3 text-base text-foreground"
+            placeholderTextColor="#94a3b8"
+            className="flex-1 rounded-2xl border border-glass-border bg-muted/80 px-4 py-3 text-base text-foreground"
             onSubmitEditing={handleSubmit}
             returnKeyType="send"
           />

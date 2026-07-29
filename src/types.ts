@@ -8,9 +8,11 @@ export type Item = {
   id: string;
   name: string;
   category: string;
-  quantity: number;
+  quantity: number | null;
   completed: boolean;
   priority: Priority;
+  dueAt: string | null;
+  createdAt: string;
 };
 
 export type CreateItemInput = {
@@ -18,6 +20,7 @@ export type CreateItemInput = {
   category: string;
   quantity: number | null;
   priority: Priority;
+  dueAt?: string | null;
 };
 
 export type ItemsResponse = { items: Item[] };

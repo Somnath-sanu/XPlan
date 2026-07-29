@@ -10,7 +10,7 @@ export default function ClearCompletedButton({
 
   return (
     <Pressable
-      className={`rounded-2xl py-3 ${isSubmitting ? "bg-muted" : "bg-primary"}`}
+      className={`rounded-2xl py-3.5 ${isSubmitting ? "bg-muted" : "bg-primary"}`}
       onPress={() => clearCompleted(token)}
       disabled={isSubmitting}
     >
@@ -19,7 +19,7 @@ export default function ClearCompletedButton({
           isSubmitting ? "text-muted-foreground" : "text-primary-foreground"
         }`}
       >
-        {isSubmitting ? "Clearing..." : "Clear completed items"}
+        {isSubmitting ? "Clearing..." : "Clear completed tasks"}
       </Text>
     </Pressable>
   );

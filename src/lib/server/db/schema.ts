@@ -13,6 +13,7 @@ export const items = pgTable("items", {
   quantity: integer("quantity"), // optional
   completed: boolean("completed").notNull().default(false),
   priority: text("priority").notNull().default("medium"),
+  dueAt: timestamp("due_at", { withTimezone: true }),
   userId: text("userId").notNull(),
 
   created_at: timestamp("created_at").defaultNow().notNull(),

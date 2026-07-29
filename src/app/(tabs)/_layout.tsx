@@ -16,7 +16,7 @@ export default function TabsLayout() {
 
   const isDark = colorScheme === "dark";
 
-  const tabTintColor = isDark ? "hsl(142 70% 54%)" : "hsl(147 75% 33%)";
+  const tabTintColor = isDark ? "hsl(199 89% 55%)" : "hsl(199 89% 48%)";
 
   useEffect(() => {
     const initializeStoreData = async () => {

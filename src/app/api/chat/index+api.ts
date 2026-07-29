@@ -8,8 +8,8 @@ import {
   toUIMessageStream,
 } from "ai";
 import { verifyUser } from "../items/index+api";
-import SYSTEM_PROMPT from "./system";
-import createTools from "./tools";
+import SYSTEM_PROMPT from "@/lib/server/chat/system";
+import createTools from "@/lib/server/chat/tools";
 
 const RESEARCH_HINT =
   /\b(trip|travel|travelling|traveling|going to|visit|visiting|weather|forecast|itinerary|trek|trekker|beach|outdoor|hike|hiking|monsoon|rain|temperature)\b/i;
@@ -68,6 +68,14 @@ export async function POST(request: Request) {
     const userId = await verifyUser(request);
 
     const { messages } = await request.json();
+
+    if (!Array.isArray(messages)) {
+      return Response.json(
+        { error: "Missing messages in request body." },
+        { status: 400 },
+      );
+    }
+
     const tools = createTools(userId);
     const userText = latestUserText(messages);
     const research = await researchLocalContext(userText);

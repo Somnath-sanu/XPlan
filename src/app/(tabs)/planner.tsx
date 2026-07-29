@@ -18,7 +18,7 @@ const PlannerScreen = () => {
 
   const totalQuantity = items
     .filter((item) => !item.completed)
-    .reduce((sum, item) => sum + item.quantity, 0);
+    .reduce((sum, item) => sum + (item.quantity ?? 0), 0);
 
   return (
     <KeyboardAwareScrollView
@@ -31,18 +31,18 @@ const PlannerScreen = () => {
     >
       <TabScreenBackground />
 
-      <View className="gap-4 rounded-3xl border border-border bg-card/70 p-5">
+      <View className="gap-4 rounded-glass border border-glass-border/80 bg-glass/75 p-5">
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-4">
             <Text className="text-xs font-semibold uppercase tracking-[1.2px] text-muted-foreground">
-              Grocery planner
+              XPlan
             </Text>
             <Text className="mt-1 text-3xl font-bold leading-9 text-foreground">
-              Plan smarter, shop calmer.
+              Plan smarter, stay calm.
             </Text>
             <Text className="mt-2 text-sm leading-5 text-muted-foreground">
-              Organize your next grocery run with categories, quantities, and
-              priority in one place.
+              Capture reminders with category, optional quantity, and due time
+              in one place.
             </Text>
           </View>
 
@@ -56,7 +56,7 @@ const PlannerScreen = () => {
         </View>
 
         <View className="flex-row gap-2">
-          <View className="flex-1 rounded-2xl border border-border bg-background/80 p-3">
+          <View className="flex-1 rounded-2xl border border-glass-border/70 bg-background/60 p-3">
             <Text className="text-xs font-medium uppercase tracking-[1px] text-muted-foreground">
               Pending
             </Text>
@@ -65,16 +65,16 @@ const PlannerScreen = () => {
             </Text>
           </View>
 
-          <View className="flex-1 rounded-2xl border border-border bg-background/80 p-3">
+          <View className="flex-1 rounded-2xl border border-glass-border/70 bg-background/60 p-3">
             <Text className="text-xs font-medium uppercase tracking-[1px] text-muted-foreground">
-              High Priority
+              High
             </Text>
             <Text className="mt-1 text-xl font-bold text-foreground">
               {highPriorityCount}
             </Text>
           </View>
 
-          <View className="flex-1 rounded-2xl border border-border bg-background/80 p-3">
+          <View className="flex-1 rounded-2xl border border-glass-border/70 bg-background/60 p-3">
             <Text className="text-xs font-medium uppercase tracking-[1px] text-muted-foreground">
               Units
             </Text>
@@ -88,11 +88,11 @@ const PlannerScreen = () => {
       <PlannerHeroImage />
 
       <View className="px-1">
-        <Text className="text-sm font-semibold uppercase tracking-[1px] text-muted-foreground">
-          Build your list
+        <Text className="text-xs font-semibold uppercase tracking-[1px] text-muted-foreground">
+          Build your board
         </Text>
         <Text className="mt-1 text-sm text-muted-foreground">
-          Add items with the right quantity, category, and urgency.
+          Add tasks with the right category, urgency, and optional due time.
         </Text>
       </View>
 

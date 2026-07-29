@@ -63,6 +63,7 @@ export const useStore = create<Store>((set, get) => ({
           category: input.category,
           quantity: input.quantity ? Math.max(1, input.quantity) : null,
           priority: input.priority,
+          dueAt: input.dueAt ?? null,
         }),
       });
       const payload = (await res.json()) as ItemResponse;

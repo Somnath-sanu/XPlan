@@ -11,9 +11,9 @@ const UserProfile = () => {
   const displayName = user?.fullName || email?.split("@")[0];
 
   return (
-    <View className="rounded-3xl border border-border bg-card p-4">
+    <View className="rounded-glass border border-glass-border/80 bg-glass/80 p-4">
       <View className="flex-row items-center gap-3">
-        <View className="size-12 rounded-full overflow-hidden">
+        <View className="size-12 overflow-hidden rounded-full border border-glass-border">
           <Image
             source={{ uri: user?.imageUrl }}
             style={{ width: "100%", height: "100%" }}
@@ -32,7 +32,7 @@ const UserProfile = () => {
           onPress={() => signOut()}
           className="h-9 w-9 items-center justify-center rounded-xl bg-destructive"
         >
-          <FontAwesome6 name="right-from-bracket" size={13} color="#d45f58" />
+          <FontAwesome6 name="right-from-bracket" size={13} color="#ef4444" />
         </Pressable>
       </View>
     </View>

@@ -16,44 +16,44 @@ export default function InsightsStatsSection() {
   return (
     <>
       <View className="flex-row gap-2">
-        <View className="flex-1 rounded-3xl border border-border bg-card p-4">
+        <View className="flex-1 rounded-glass border border-glass-border/80 bg-glass/80 p-3.5">
           <View className="h-8 w-8 items-center justify-center rounded-xl bg-primary">
-            <FontAwesome6 name="clock" size={18} color="#fff" />
+            <FontAwesome6 name="clock" size={16} color="#fff" />
           </View>
-          <Text className="mt-3 text-xs uppercase tracking-[1px] text-muted-foreground">
+          <Text className="mt-3 text-[10px] uppercase tracking-[1px] text-muted-foreground">
             Pending
           </Text>
-          <Text className="mt-1 text-3xl font-extrabold text-foreground">
+          <Text className="mt-1 text-2xl font-extrabold text-foreground">
             {pendingItems}
           </Text>
         </View>
 
-        <View className="flex-1 rounded-3xl border border-border bg-card p-4">
+        <View className="flex-1 rounded-glass border border-glass-border/80 bg-glass/80 p-3.5">
           <View className="h-8 w-8 items-center justify-center rounded-xl bg-primary">
-            <FontAwesome6 name="check" size={18} color="#fff" />
+            <FontAwesome6 name="check" size={16} color="#fff" />
           </View>
-          <Text className="mt-3 text-xs uppercase tracking-[1px] text-muted-foreground">
-            Completed
+          <Text className="mt-3 text-[10px] uppercase tracking-[1px] text-muted-foreground">
+            Done
           </Text>
-          <Text className="mt-1 text-3xl font-extrabold text-foreground">
+          <Text className="mt-1 text-2xl font-extrabold text-foreground">
             {completedItems}
           </Text>
         </View>
 
-        <View className="flex-1 rounded-3xl border border-border bg-card p-4">
+        <View className="flex-1 rounded-glass border border-glass-border/80 bg-glass/80 p-3.5">
           <View className="h-8 w-8 items-center justify-center rounded-xl bg-primary">
-            <FontAwesome6 name="layer-group" size={18} color="#fff" />
+            <FontAwesome6 name="layer-group" size={16} color="#fff" />
           </View>
-          <Text className="mt-3 text-xs uppercase tracking-[1px] text-muted-foreground">
+          <Text className="mt-3 text-[10px] uppercase tracking-[1px] text-muted-foreground">
             Total
           </Text>
-          <Text className="mt-1 text-3xl font-extrabold text-foreground">
+          <Text className="mt-1 text-2xl font-extrabold text-foreground">
             {totalItems}
           </Text>
         </View>
       </View>
 
-      <View className="rounded-3xl border border-border bg-card p-4">
+      <View className="rounded-glass border border-glass-border/80 bg-glass/80 p-4">
         <View className="flex-row items-center justify-between">
           <Text className="text-sm font-semibold text-foreground">
             Completion rate

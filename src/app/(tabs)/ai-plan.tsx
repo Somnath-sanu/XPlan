@@ -6,14 +6,23 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { fetch as expoFetch } from "expo/fetch";
 import { useMemo, useState } from "react";
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import {
+  KeyboardAwareScrollView,
+  KeyboardStickyView,
+} from "react-native-keyboard-controller";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+
+const COMPOSER_OFFSET = 72;
 
 export default function AIPlanScreen() {
   const [input, setInput] = useState("");
   const { token } = useSessionToken();
   const { loadItems } = useStore();
+  const insets = useSafeAreaInsets();
 
   const transport = useMemo(
     () =>
@@ -69,12 +78,18 @@ export default function AIPlanScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
-      <View className="h-full bg-background">
+      <View className="flex-1 bg-background">
         <KeyboardAwareScrollView
-          className="flex-1 grow"
-          contentContainerStyle={{ padding: 20, gap: 14 }}
+          className="flex-1"
+          contentContainerStyle={{
+            padding: 20,
+            gap: 14,
+            paddingBottom: COMPOSER_OFFSET + insets.bottom + 16,
+          }}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
+          bottomOffset={COMPOSER_OFFSET + 12}
+          showsVerticalScrollIndicator={false}
         >
           <TabScreenBackground />
 
@@ -210,34 +225,39 @@ export default function AIPlanScreen() {
           )}
         </KeyboardAwareScrollView>
 
-        <View className="flex-row items-center gap-2 border-t border-glass-border bg-glass/90 px-4 py-3">
-          <TextInput
-            value={input}
-            onChangeText={setInput}
-            placeholder="Describe your plan..."
-            placeholderTextColor="#94a3b8"
-            className="flex-1 rounded-2xl border border-glass-border bg-muted/80 px-4 py-3 text-base text-foreground"
-            onSubmitEditing={handleSubmit}
-            returnKeyType="send"
-          />
-          <Pressable
-            onPress={handleSubmit}
-            disabled={!input.trim() || isLoading || !token}
-            className={`rounded-2xl px-4 py-3 ${
-              input.trim() && !isLoading && token ? "bg-primary" : "bg-muted"
-            }`}
-          >
-            <Text
-              className={`text-base font-semibold ${
-                input.trim() && !isLoading && token
-                  ? "text-primary-foreground"
-                  : "text-muted-foreground"
+        <KeyboardStickyView
+          offset={{ closed: 0, opened: 0 }}
+          style={{ paddingBottom: insets.bottom }}
+        >
+          <View className="flex-row items-center gap-2 border-t border-glass-border bg-glass/95 px-4 py-3">
+            <TextInput
+              value={input}
+              onChangeText={setInput}
+              placeholder="Describe your plan..."
+              placeholderTextColor="#94a3b8"
+              className="flex-1 rounded-2xl border border-glass-border bg-muted/80 px-4 py-3 text-base text-foreground"
+              onSubmitEditing={handleSubmit}
+              returnKeyType="send"
+            />
+            <Pressable
+              onPress={handleSubmit}
+              disabled={!input.trim() || isLoading || !token}
+              className={`rounded-2xl px-4 py-3 ${
+                input.trim() && !isLoading && token ? "bg-primary" : "bg-muted"
               }`}
             >
-              Send
-            </Text>
-          </Pressable>
-        </View>
+              <Text
+                className={`text-base font-semibold ${
+                  input.trim() && !isLoading && token
+                    ? "text-primary-foreground"
+                    : "text-muted-foreground"
+                }`}
+              >
+                Send
+              </Text>
+            </Pressable>
+          </View>
+        </KeyboardStickyView>
       </View>
     </SafeAreaView>
   );

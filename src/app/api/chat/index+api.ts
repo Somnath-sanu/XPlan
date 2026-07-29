@@ -10,6 +10,12 @@ import {
 import { verifyUser } from "../items/index+api";
 import SYSTEM_PROMPT from "@/lib/server/chat/system";
 import createTools from "@/lib/server/chat/tools";
+import { initServerSentry, Sentry } from "@/lib/server/sentry";
+
+initServerSentry();
+
+const MODEL_ID = "gemini-2.5-flash";
+const AGENT_NAME = "XPlan Planner";
 
 const RESEARCH_HINT =
   /\b(trip|travel|travelling|traveling|going to|visit|visiting|weather|forecast|itinerary|trek|trekker|beach|outdoor|hike|hiking|monsoon|rain|temperature)\b/i;
@@ -41,7 +47,7 @@ async function researchLocalContext(userText: string): Promise<string | null> {
 
   try {
     const { text } = await generateText({
-      model: google("gemini-2.5-flash"),
+      model: google(MODEL_ID),
       tools: {
         google_search: google.tools.googleSearch({}),
       },
@@ -58,63 +64,98 @@ No markdown tables. No "I searched". Just the briefing.`,
 
     return text?.trim() || null;
   } catch (error) {
+    Sentry.captureException(error);
     console.error("Research pass failed:", error);
     return null;
   }
 }
 
 export async function POST(request: Request) {
-  try {
-    const userId = await verifyUser(request);
+  return Sentry.withIsolationScope(async () => {
+    try {
+      const userId = await verifyUser(request);
+      Sentry.setUser({ id: userId });
 
-    const { messages } = await request.json();
+      const body = await request.json();
+      const { messages, id: conversationId } = body as {
+        messages?: unknown;
+        id?: string;
+      };
 
-    if (!Array.isArray(messages)) {
-      return Response.json(
-        { error: "Missing messages in request body." },
-        { status: 400 },
-      );
-    }
+      if (typeof conversationId === "string" && conversationId) {
+        Sentry.setConversationId(conversationId);
+      }
 
-    const tools = createTools(userId);
-    const userText = latestUserText(messages);
-    const research = await researchLocalContext(userText);
+      if (!Array.isArray(messages)) {
+        return Response.json(
+          { error: "Missing messages in request body." },
+          { status: 400 },
+        );
+      }
 
-    const system = research
-      ? `${SYSTEM_PROMPT}
+      const tools = createTools(userId);
+      const userText = latestUserText(messages);
+
+      return await Sentry.startSpan(
+        {
+          op: "gen_ai.invoke_agent",
+          name: `invoke_agent ${AGENT_NAME}`,
+          attributes: {
+            "gen_ai.operation.name": "invoke_agent",
+            "gen_ai.agent.name": AGENT_NAME,
+            "gen_ai.request.model": MODEL_ID,
+            "gen_ai.pipeline.name": "xplan-ai-planner",
+          },
+        },
+        async () => {
+          const research = await researchLocalContext(userText);
+
+          const system = research
+            ? `${SYSTEM_PROMPT}
 
 ## Live research briefing (use this — do not invent weather)
 ${research}
 
 When building the checklist in Mode B, incorporate relevant tips from this briefing into createPlanItem calls (e.g. umbrella if rain is likely). Mention one useful tip in your wrap-up.`
-      : SYSTEM_PROMPT;
+            : SYSTEM_PROMPT;
 
-    const result = streamText({
-      model: google("gemini-2.5-flash"),
-      messages: await convertToModelMessages(messages),
-      system,
-      stopWhen: isStepCount(20),
-      tools,
-    });
+          const result = streamText({
+            model: google(MODEL_ID),
+            messages: await convertToModelMessages(messages),
+            system,
+            stopWhen: isStepCount(20),
+            tools,
+            onError: ({ error }) => {
+              Sentry.captureException(error);
+            },
+          });
 
-    return createUIMessageStreamResponse({
-      stream: toUIMessageStream({ stream: result.stream, tools }),
-      headers: {
-        "Content-Type": "application/octet-stream",
-        "Content-Encoding": "none",
-      },
-    });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Chat request failed";
+          return createUIMessageStreamResponse({
+            stream: toUIMessageStream({ stream: result.stream, tools }),
+            headers: {
+              "Content-Type": "application/octet-stream",
+              "Content-Encoding": "none",
+            },
+          });
+        },
+      );
+    } catch (error) {
+      Sentry.captureException(error);
 
-    if (
-      message === "Missing or malformed access token" ||
-      message.includes("Unauthorized")
-    ) {
-      return Response.json({ error: message }, { status: 401 });
+      const message =
+        error instanceof Error ? error.message : "Chat request failed";
+
+      if (
+        message === "Missing or malformed access token" ||
+        message.includes("Unauthorized")
+      ) {
+        return Response.json({ error: message }, { status: 401 });
+      }
+
+      return Response.json(
+        { error: "Chat request failed. Please try again." },
+        { status: 500 },
+      );
     }
-
-    return Response.json({ error: message }, { status: 500 });
-  }
+  });
 }

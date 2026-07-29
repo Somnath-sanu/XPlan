@@ -11,18 +11,28 @@ import {
   KeyboardStickyView,
 } from "react-native-keyboard-controller";
 import { Pressable, Text, TextInput, View } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const COMPOSER_OFFSET = 72;
+
+function friendlyChatError(error: Error): string {
+  const message = error.message?.trim() || "";
+  if (
+    !message ||
+    message.includes("<!DOCTYPE") ||
+    message.includes("<html") ||
+    message.includes("<pre>") ||
+    message.length > 180
+  ) {
+    return "Something went wrong. Please try again.";
+  }
+  return message;
+}
 
 export default function AIPlanScreen() {
   const [input, setInput] = useState("");
   const { token } = useSessionToken();
   const { loadItems } = useStore();
-  const insets = useSafeAreaInsets();
 
   const transport = useMemo(
     () =>
@@ -84,7 +94,7 @@ export default function AIPlanScreen() {
           contentContainerStyle={{
             padding: 20,
             gap: 14,
-            paddingBottom: COMPOSER_OFFSET + insets.bottom + 16,
+            paddingBottom: COMPOSER_OFFSET + 16,
           }}
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
@@ -113,9 +123,9 @@ export default function AIPlanScreen() {
           )}
 
           {error && (
-            <View className="rounded-2xl border border-destructive bg-destructive px-4 py-3">
-              <Text className="text-sm font-semibold text-destructive-foreground">
-                {error.message || "Something went wrong"}
+            <View className="rounded-2xl border border-destructive/40 bg-destructive/15 px-4 py-3">
+              <Text className="text-sm font-semibold text-destructive">
+                {friendlyChatError(error)}
               </Text>
             </View>
           )}
@@ -225,10 +235,7 @@ export default function AIPlanScreen() {
           )}
         </KeyboardAwareScrollView>
 
-        <KeyboardStickyView
-          offset={{ closed: 0, opened: 0 }}
-          style={{ paddingBottom: insets.bottom }}
-        >
+        <KeyboardStickyView offset={{ closed: 0, opened: 0 }}>
           <View className="flex-row items-center gap-2 border-t border-glass-border bg-glass/95 px-4 py-3">
             <TextInput
               value={input}

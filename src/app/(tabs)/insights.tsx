@@ -2,6 +2,7 @@ import ClearCompletedButton from "@/components/insights/ClearCompletedButton";
 import InsightsCategorySection from "@/components/insights/InsightsCategorySection";
 import InsightsPrioritySection from "@/components/insights/InsightsPrioritySection";
 import InsightsStatsSection from "@/components/insights/InsightsStatsSection";
+import ReportBugButton from "@/components/insights/ReportBugButton";
 import UserProfile from "@/components/insights/UserProfile";
 import TabScreenBackground from "@/components/TabScreenBackground";
 import { useSessionToken } from "@/lib/use-session-token";
@@ -23,6 +24,7 @@ const InsightsScreen = () => {
       <InsightsStatsSection />
       <InsightsCategorySection />
       <InsightsPrioritySection />
+      <ReportBugButton />
       <ClearCompletedButton token={token} />
     </ScrollView>
   );

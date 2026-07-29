@@ -25,13 +25,13 @@ const PlannerScreen = () => {
       bottomOffset={80}
       contentContainerStyle={{ padding: 20, gap: 14 }}
       showsVerticalScrollIndicator={false}
-      className="flex-1 bg-background py-4 pt-4"
+      className="flex-1 bg-background py-4"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >
       <TabScreenBackground />
 
-      <View className="gap-4 rounded-glass border border-glass-border/80 bg-glass/75 p-5">
+      <View className="gap-4 rounded-glass border border-glass-border/80 bg-glass/75 p-5 mt-6">
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-4">
             <Text className="text-xs font-semibold uppercase tracking-[1.2px] text-muted-foreground">

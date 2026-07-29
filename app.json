@@ -40,9 +40,23 @@
       ],
       "expo-font",
       "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow XPlan to attach screenshots when reporting bugs."
+        }
+      ],
       "expo-secure-store",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "project": "react-native",
+          "organization": "somanth"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -5,7 +5,7 @@ import { generateAPIUrl } from "@/utils";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { fetch as expoFetch } from "expo/fetch";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,17 +15,24 @@ export default function AIPlanScreen() {
   const { token } = useSessionToken();
   const { loadItems } = useStore();
 
-  const apiUrl = generateAPIUrl("/api/chat");
-  console.log("API URL:", apiUrl);
+  const transport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        fetch: expoFetch as unknown as typeof globalThis.fetch,
+        api: generateAPIUrl("/api/chat"),
+        prepareSendMessagesRequest: ({ headers, body }) => ({
+          body: body ?? {},
+          headers: {
+            ...(headers as Record<string, string> | undefined),
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        }),
+      }),
+    [token],
+  );
 
   const { messages, error, status, sendMessage } = useChat({
-    transport: new DefaultChatTransport({
-      fetch: expoFetch as unknown as typeof globalThis.fetch,
-      api: apiUrl,
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }),
+    transport,
     onError: (err) => console.error(err, "CHAT_ERROR"),
     onFinish: async () => {
       if (token) {
@@ -42,7 +49,7 @@ export default function AIPlanScreen() {
 
   const handleSubmit = () => {
     const text = input.trim();
-    if (!text || isLoading) return;
+    if (!text || isLoading || !token) return;
     sendMessage({ text });
     setInput("");
   };
@@ -61,17 +68,17 @@ export default function AIPlanScreen() {
           {messages.length === 0 && !isLoading && (
             <View className="rounded-3xl border border-border bg-card p-5">
               <Text className="text-sm font-semibold uppercase tracking-[1.2px] text-muted-foreground">
-                AI Plan Assistant
+                AI Plan Buddy
               </Text>
               <Text className="mt-1 text-2xl font-bold text-foreground">
                 What are you planning?
               </Text>
               <Text className="mt-2 text-sm leading-5 text-muted-foreground">
-                Tell me about your event, trip, or task and I'll create a
-                structured plan with all the steps.
+                Tell me about a trip, movie night, or anything coming up — I'll
+                build a checklist so you don't forget the little things.
               </Text>
               <Text className="mt-4 text-xs text-muted-foreground">
-                Example: "Going to a movie tomorrow at 7pm with friends"
+                Example: "Tomorrow I'm going on a Kerala trip for 3 days"
               </Text>
             </View>
           )}
@@ -117,15 +124,12 @@ export default function AIPlanScreen() {
                     );
                   }
 
-                  if (
-                    typeof part.type === "string" &&
-                    part.type.startsWith("tool-")
-                  ) {
+                  if (part.type === "tool-createPlanItem") {
                     const invocation = part as {
                       state: string;
                       output?: { id: string; name: string; category: string };
-                      toolName?: string;
                     };
+
                     if (
                       invocation.state === "output-available" &&
                       invocation.output
@@ -151,6 +155,7 @@ export default function AIPlanScreen() {
                         </View>
                       );
                     }
+
                     if (
                       invocation.state === "input-available" ||
                       invocation.state === "input-streaming"
@@ -165,11 +170,9 @@ export default function AIPlanScreen() {
                               ...
                             </Text>
                           </View>
-                          <View className="flex-1">
-                            <Text className="text-sm text-muted-foreground">
-                              Creating item...
-                            </Text>
-                          </View>
+                          <Text className="text-sm text-muted-foreground">
+                            Adding to checklist...
+                          </Text>
                         </View>
                       );
                     }
@@ -187,7 +190,7 @@ export default function AIPlanScreen() {
               <View className="size-2 animate-pulse rounded-full bg-primary" />
               <View className="size-2 animate-pulse rounded-full bg-primary" />
               <Text className="ml-1 text-sm text-muted-foreground">
-                Planning...
+                Building your checklist...
               </Text>
             </View>
           )}
@@ -205,14 +208,14 @@ export default function AIPlanScreen() {
           />
           <Pressable
             onPress={handleSubmit}
-            disabled={!input.trim() || isLoading}
+            disabled={!input.trim() || isLoading || !token}
             className={`rounded-2xl px-4 py-3 ${
-              input.trim() && !isLoading ? "bg-primary" : "bg-muted"
+              input.trim() && !isLoading && token ? "bg-primary" : "bg-muted"
             }`}
           >
             <Text
               className={`text-base font-semibold ${
-                input.trim() && !isLoading
+                input.trim() && !isLoading && token
                   ? "text-primary-foreground"
                   : "text-muted-foreground"
               }`}

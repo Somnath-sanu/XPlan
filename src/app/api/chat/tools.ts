@@ -1,28 +1,24 @@
-import { google } from "@ai-sdk/google";
+import { AI_PLANNER_CATEGORY } from "@/types";
+import { createItem } from "@/lib/server/db-actions";
 import { tool } from "ai";
 import { z } from "zod";
-import { createItem } from "@/lib/server/db-actions";
 
-export function createTools(userId: string) {
+/** Custom function tools only — never mix with google.tools.* in the same call. */
+export default function createTools(userId: string) {
   return {
     createPlanItem: tool({
       description:
-        "Create a single plan item in the user's todo list. Call multiple times to build a full plan.",
+        "Add one checklist item to the user's AI Planner list. Call once per item — 5 to 10 calls is normal for a full plan.",
       inputSchema: z.object({
         name: z
           .string()
           .describe(
-            "Actionable item name, e.g. 'Book movie tickets', 'Leave home by 6:30'",
-          ),
-        category: z
-          .string()
-          .describe(
-            "Category for grouping: Movie, Travel, Gym, Study, Work, Groceries, Shopping, Health, Daily, Documents, Packing, or another fitting label",
+            "Human-friendly reminder, e.g. 'Pack your toothbrush', \"Don't forget the power bank\", 'Book movie tickets'",
           ),
         priority: z
           .enum(["low", "medium", "high"])
           .describe(
-            "high = time-sensitive/critical, medium = normal step, low = optional",
+            "high = easy to forget or time-critical, medium = normal prep, low = nice-to-have",
           ),
         quantity: z
           .number()
@@ -30,26 +26,20 @@ export function createTools(userId: string) {
           .positive()
           .optional()
           .describe(
-            "Use for countable items (tickets, groceries). Omit for action steps.",
+            "Only for countable things (2 tickets, 3 snacks). Omit for action reminders.",
           ),
       }),
-      execute: async ({ name, category, priority, quantity }) => {
-        console.log("TOOL EXECUTED:", {
-          name,
-          category,
-          priority,
-          quantity,
-        });
+      execute: async ({ name, priority, quantity }) => {
         const item = await createItem({
           name,
-          category,
+          category: AI_PLANNER_CATEGORY,
           priority,
           quantity: quantity ?? null,
           userId,
         });
+
         return { id: item.id, name: item.name, category: item.category };
       },
     }),
-    google_search: google.tools.googleSearch({}),
   };
 }

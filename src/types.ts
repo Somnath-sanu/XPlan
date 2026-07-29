@@ -1,5 +1,8 @@
 export type Priority = "low" | "medium" | "high";
 
+/** Category used for all items created by the AI Plan chat */
+export const AI_PLANNER_CATEGORY = "AI Planner";
+
 // do not need to store or manage the userId inside your client-side Zustand store.
 export type Item = {
   id: string;

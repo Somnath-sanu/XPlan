@@ -2,35 +2,95 @@ import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  generateText,
   isStepCount,
   streamText,
   toUIMessageStream,
 } from "ai";
 import { verifyUser } from "../items/index+api";
-import { SYSTEM_PROMPT } from "./system";
-import { createTools } from "./tools";
+import SYSTEM_PROMPT from "./system";
+import createTools from "./tools";
+
+const RESEARCH_HINT =
+  /\b(trip|travel|travelling|traveling|going to|visit|visiting|weather|forecast|itinerary|trek|trekker|beach|outdoor|hike|hiking|monsoon|rain|temperature)\b/i;
+
+function latestUserText(messages: unknown[]): string {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const msg = messages[i] as {
+      role?: string;
+      parts?: { type?: string; text?: string }[];
+      content?: string;
+    };
+    if (msg?.role !== "user") continue;
+    if (typeof msg.content === "string" && msg.content.trim()) {
+      return msg.content.trim();
+    }
+    const text = msg.parts
+      ?.filter((p) => p.type === "text" && p.text)
+      .map((p) => p.text)
+      .join(" ")
+      .trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+/** Gemini cannot mix google_search with custom function tools in one call. */
+async function researchLocalContext(userText: string): Promise<string | null> {
+  if (!RESEARCH_HINT.test(userText)) return null;
+
+  try {
+    const { text } = await generateText({
+      model: google("gemini-2.5-flash"),
+      tools: {
+        google_search: google.tools.googleSearch({}),
+      },
+      stopWhen: isStepCount(4),
+      prompt: `The user is planning: "${userText}"
+
+Use Google Search to find current weather / forecast and any practical local tips for their dates and place.
+
+Reply with a SHORT briefing (max 120 words) for a packing checklist:
+- Temperature range and rain/heat risk
+- 3–6 concrete packing or prep suggestions (umbrella, sunscreen, mosquito repellent, etc.)
+No markdown tables. No "I searched". Just the briefing.`,
+    });
+
+    return text?.trim() || null;
+  } catch (error) {
+    console.error("Research pass failed:", error);
+    return null;
+  }
+}
 
 export async function POST(request: Request) {
   try {
     const userId = await verifyUser(request);
 
     const { messages } = await request.json();
+    const tools = createTools(userId);
+    const userText = latestUserText(messages);
+    const research = await researchLocalContext(userText);
+
+    const system = research
+      ? `${SYSTEM_PROMPT}
+
+## Live research briefing (use this — do not invent weather)
+${research}
+
+When building the checklist in Mode B, incorporate relevant tips from this briefing into createPlanItem calls (e.g. umbrella if rain is likely). Mention one useful tip in your wrap-up.`
+      : SYSTEM_PROMPT;
 
     const result = streamText({
       model: google("gemini-2.5-flash"),
       messages: await convertToModelMessages(messages),
-      system: SYSTEM_PROMPT,
-      stopWhen: isStepCount(5),
-      toolChoice: "required",
-      tools: createTools(userId),
+      system,
+      stopWhen: isStepCount(20),
+      tools,
     });
 
-    console.log(JSON.stringify(result.response, null, 2));
-
     return createUIMessageStreamResponse({
-      stream: result.toUIMessageStream({
-        sendReasoning: false,
-      }),
+      stream: toUIMessageStream({ stream: result.stream, tools }),
       headers: {
         "Content-Type": "application/octet-stream",
         "Content-Encoding": "none",

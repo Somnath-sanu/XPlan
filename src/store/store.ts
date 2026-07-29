@@ -1,4 +1,5 @@
 import { ItemResponse, ItemsResponse, Store } from "@/types";
+import { generateAPIUrl } from "@/utils";
 import { create } from "zustand";
 
 export const useStore = create<Store>((set, get) => ({
@@ -25,7 +26,7 @@ export const useStore = create<Store>((set, get) => ({
     });
 
     try {
-      const response = await fetch("/api/items", {
+      const response = await fetch(generateAPIUrl("/api/items"), {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -52,7 +53,7 @@ export const useStore = create<Store>((set, get) => ({
     set({ error: null, isSubmitting: true });
 
     try {
-      const res = await fetch("/api/items", {
+      const res = await fetch(generateAPIUrl("/api/items"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -85,7 +86,7 @@ export const useStore = create<Store>((set, get) => ({
     set((state) => ({ pendingIds: [...state.pendingIds, id] }));
 
     try {
-      const res = await fetch(`/api/items/${id}`, {
+      const res = await fetch(generateAPIUrl(`/api/items/${id}`), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -116,7 +117,7 @@ export const useStore = create<Store>((set, get) => ({
     set({ error: null });
     set((state) => ({ pendingIds: [...state.pendingIds, id] }));
     try {
-      const res = await fetch(`/api/items/${id}`, {
+      const res = await fetch(generateAPIUrl(`/api/items/${id}`), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -145,7 +146,7 @@ export const useStore = create<Store>((set, get) => ({
     set({ error: null });
     set((state) => ({ pendingIds: [...state.pendingIds, id] }));
     try {
-      const res = await fetch(`/api/items/${id}`, {
+      const res = await fetch(generateAPIUrl(`/api/items/${id}`), {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -165,7 +166,7 @@ export const useStore = create<Store>((set, get) => ({
   clearCompleted: async (token) => {
     set({ error: null, isSubmitting: true });
     try {
-      const res = await fetch("/api/items/clear-completed", {
+      const res = await fetch(generateAPIUrl("/api/items/clear-completed"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

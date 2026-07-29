@@ -25,7 +25,7 @@ const PlannerScreen = () => {
       bottomOffset={80}
       contentContainerStyle={{ padding: 20, gap: 14 }}
       showsVerticalScrollIndicator={false}
-      className="flex-1 bg-background py-4"
+      className="flex-1 bg-background py-4 pt-4"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
     >

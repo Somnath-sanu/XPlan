@@ -183,7 +183,7 @@ This project is **open source**. If you install a release APK, Android may warn 
   <img src="assets/images/xplan-wordmark.png" alt="XPlan wordmark" width="200" />
 </p>
 
-App name: **XPlan** · Repo slug historically: `grocify` · Package: `com.shanu1111.grocify`
+App name: **XPlan** ·
 
 ---
 

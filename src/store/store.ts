@@ -7,6 +7,8 @@ export const useStore = create<Store>((set, get) => ({
 
   isLoading: false,
 
+  hasHydrated: false,
+
   isSubmitting: false,
 
   pendingIds: [],
@@ -45,6 +47,7 @@ export const useStore = create<Store>((set, get) => ({
     } finally {
       set({
         isLoading: false,
+        hasHydrated: true,
       });
     }
   },

@@ -34,6 +34,8 @@ export type ToastData = {
 export type Store = {
   items: Item[];
   isLoading: boolean;
+  /** True after the first loadItems attempt finishes (success or error). */
+  hasHydrated: boolean;
   isSubmitting: boolean;
   pendingIds: string[];
   error: string | null;

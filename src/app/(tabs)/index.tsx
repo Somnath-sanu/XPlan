@@ -1,6 +1,7 @@
 import CategoryFilter from "@/components/list/CategoryFilter";
 import CompletedItems from "@/components/list/CompletedItems";
 import ListHeroCard from "@/components/list/ListHeroCard";
+import ListSkeleton from "@/components/list/ListSkeleton";
 import PendingItemCard from "@/components/list/PendingItemCard";
 import TabScreenBackground from "@/components/TabScreenBackground";
 import { useSessionToken } from "@/lib/use-session-token";
@@ -10,9 +11,11 @@ import { useMemo, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 
 export default function ListScreen() {
-  const { items } = useStore();
-  const { token } = useSessionToken();
+  const { items, isLoading, hasHydrated } = useStore();
+  const { token, isReady } = useSessionToken();
   const [category, setCategory] = useState("All");
+
+  const showSkeleton = !isReady || isLoading || !hasHydrated;
 
   const categories = useMemo(
     () =>
@@ -29,6 +32,10 @@ export default function ListScreen() {
 
   const pendingItems = filteredItems.filter((item) => !item.completed);
   const completedForFilter = filteredItems.filter((item) => item.completed);
+
+  if (showSkeleton) {
+    return <ListSkeleton />;
+  }
 
   return (
     <FlatList
